@@ -96,16 +96,16 @@ export abstract class Plugin {
     ctx.registerEvent(handlerId, eventType, priority, blocking);
   }
 
-  registerCommand(
+  async registerCommand(
     ctx: Context,
     cmd: Command,
     handler: CommandHandler,
     permission: string = "",
-  ): void {
+  ): Promise<void> {
     const handlerId = getNextHandlerId();
     commandHandlers.set(handlerId, handler);
     cmd.executeWithHandlerId(handlerId);
-    ctx.registerCommand(cmd, permission);
+    await ctx.registerCommand(cmd, permission);
   }
 
   registerCommandSuggestionHandler(handler: CommandSuggestionHandler): number {
@@ -150,7 +150,7 @@ export abstract class Plugin {
   }
 }
 
-export async function registerPlugin(plugin: Plugin) {
+export function registerPlugin(plugin: Plugin): void {
   pluginInstance = plugin;
 }
 
@@ -173,12 +173,11 @@ export async function handleEvent(
   eventId: number,
   srv: Server,
   evt: Event,
-): Promise<Event> {
+): Promise<void> {
   const handler = eventHandlers.get(eventId);
   if (handler) {
     await handler(srv, evt);
   }
-  return evt;
 }
 
 export async function handleCommand(
