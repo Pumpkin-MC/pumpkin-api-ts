@@ -19,29 +19,31 @@ import {
   GenerationPhase,
 } from "pumpkin:plugin/world@0.2.0";
 
-export type EventHandler = (srv: Server, evt: Event) => void;
+type Awaitable<T> = T | Promise<T>;
+
+export type EventHandler = (srv: Server, evt: Event) => Awaitable<void>;
 export type CommandHandler = (
   sender: CommandSender,
   srv: Server,
   args: ConsumedArgs,
-) => number;
+) => Awaitable<number>;
 export type CommandSuggestionHandler = (
   sender: CommandSender,
   srv: Server,
   request: SuggestionRequest,
-) => CommandSuggestions;
-export type TaskHandler = (srv: Server) => void;
+) => Awaitable<CommandSuggestions>;
+export type TaskHandler = (srv: Server) => Awaitable<void>;
 export interface AiGoal {
-  canStart: (server: Server, entity: Entity) => boolean;
-  shouldContinue: (server: Server, entity: Entity) => boolean;
-  start: (server: Server, entity: Entity) => void;
-  tick: (server: Server, entity: Entity) => void;
-  stop: (server: Server, entity: Entity) => void;
+  canStart: (server: Server, entity: Entity) => Awaitable<boolean>;
+  shouldContinue: (server: Server, entity: Entity) => Awaitable<boolean>;
+  start: (server: Server, entity: Entity) => Awaitable<void>;
+  tick: (server: Server, entity: Entity) => Awaitable<void>;
+  stop: (server: Server, entity: Entity) => Awaitable<void>;
 }
 export type ChunkGenerator = (
   phase: GenerationPhase,
   chunk: ChunkBuffer,
-) => void;
+) => Awaitable<void>;
 
 let pluginInstance: Plugin | null = null;
 const eventHandlers = new Map<number, EventHandler>();
@@ -66,16 +68,19 @@ export abstract class Plugin {
 
   abstract metadata(): PluginMetadata;
 
-  onLoad(ctx: Context): void {
+  onLoad(ctx: Context): Awaitable<void> {
     for (const { eventType, handler, priority, blocking } of this
       .pendingEvents) {
       this.registerEvent(ctx, eventType, handler, priority, blocking);
     }
   }
 
-  onUnload(_ctx: Context): void {}
+  onUnload(_ctx: Context): Awaitable<void> {}
 
-  handleIpcMessage(sender: PluginId, message: IpcMessage): IpcMessage {
+  handleIpcMessage(
+    sender: PluginId,
+    message: IpcMessage,
+  ): Awaitable<IpcMessage> {
     throw "This plugin cannot recieve messages";
   }
 
@@ -145,147 +150,154 @@ export abstract class Plugin {
   }
 }
 
-export function registerPlugin(plugin: Plugin) {
+export async function registerPlugin(plugin: Plugin) {
   pluginInstance = plugin;
 }
 
 // Exports for the WIT world
 export function initPlugin(): void {}
 
-export function onLoad(ctx: Context): void {
+export async function onLoad(ctx: Context): Promise<void> {
   if (pluginInstance) {
-    pluginInstance.onLoad(ctx);
+    await pluginInstance.onLoad(ctx);
   }
 }
 
-export function onUnload(ctx: Context): void {
+export async function onUnload(ctx: Context): Promise<void> {
   if (pluginInstance) {
-    pluginInstance.onUnload(ctx);
+    await pluginInstance.onUnload(ctx);
   }
 }
 
-export function handleEvent(eventId: number, srv: Server, evt: Event) {
+export async function handleEvent(
+  eventId: number,
+  srv: Server,
+  evt: Event,
+): Promise<Event> {
   const handler = eventHandlers.get(eventId);
   if (handler) {
-    handler(srv, evt);
+    await handler(srv, evt);
   }
   return evt;
 }
 
-export function handleCommand(
+export async function handleCommand(
   commandId: number,
   sender: CommandSender,
   srv: Server,
   args: ConsumedArgs,
-): number {
+): Promise<number> {
   const handler = commandHandlers.get(commandId);
   if (handler) {
-    return handler(sender, srv, args);
+    return await handler(sender, srv, args);
   }
   throw new Error(`No handler for command ID ${commandId}`);
 }
 
-export function handleCommandSuggestion(
+export async function handleCommandSuggestion(
   handlerId: number,
   sender: CommandSender,
   srv: Server,
   request: SuggestionRequest,
-): CommandSuggestions {
+): Promise<CommandSuggestions> {
   const handler = commandSuggestionHandlers.get(handlerId);
   if (handler) {
-    return handler(sender, srv, request);
+    return await handler(sender, srv, request);
   }
   throw new Error(`No command suggestion handler registered for ID ${handler}`);
 }
 
-export function handleTask(handlerId: number, srv: Server): void {
+export async function handleTask(
+  handlerId: number,
+  srv: Server,
+): Promise<void> {
   const handler = taskHandlers.get(handlerId);
   if (handler) {
-    handler(srv);
+    await handler(srv);
   }
 }
 
-export function handleIpcMessage(
+export async function handleIpcMessage(
   sender: PluginId,
   message: IpcMessage,
-): IpcMessage {
+): Promise<IpcMessage> {
   if (pluginInstance) {
-    return pluginInstance.handleIpcMessage(sender, message);
+    return await pluginInstance.handleIpcMessage(sender, message);
   }
   throw new Error("No plugin instance available?");
 }
 
-export function handleAiGoalCanStart(
+export async function handleAiGoalCanStart(
   goalId: number,
   server: Server,
   entity: Entity,
-): boolean {
+): Promise<boolean> {
   const aiGoal = aiGoals.get(goalId);
   if (aiGoal) {
-    return aiGoal.canStart(server, entity);
+    return await aiGoal.canStart(server, entity);
   }
   throw new Error(`No AI goal registered for ID ${goalId}`);
 }
 
-export function handleAiGoalShouldContinue(
+export async function handleAiGoalShouldContinue(
   goalId: number,
   server: Server,
   entity: Entity,
-): boolean {
+): Promise<boolean> {
   const aiGoal = aiGoals.get(goalId);
   if (aiGoal) {
-    return aiGoal.shouldContinue(server, entity);
+    return await aiGoal.shouldContinue(server, entity);
   }
   throw new Error(`No AI goal registered for ID ${goalId}`);
 }
 
-export function handleAiGoalStart(
+export async function handleAiGoalStart(
   goalId: number,
   server: Server,
   entity: Entity,
-): void {
+): Promise<void> {
   const aiGoal = aiGoals.get(goalId);
   if (aiGoal) {
-    aiGoal.start(server, entity);
+    await aiGoal.start(server, entity);
     return;
   }
   throw new Error(`No AI goal registered for ID ${goalId}`);
 }
 
-export function handleAiGoalTick(
+export async function handleAiGoalTick(
   goalId: number,
   server: Server,
   entity: Entity,
-): void {
+): Promise<void> {
   const aiGoal = aiGoals.get(goalId);
   if (aiGoal) {
-    aiGoal.tick(server, entity);
+    await aiGoal.tick(server, entity);
     return;
   }
   throw new Error(`No AI goal registered for ID ${goalId}`);
 }
 
-export function handleAiGoalStop(
+export async function handleAiGoalStop(
   goalId: number,
   server: Server,
   entity: Entity,
-): void {
+): Promise<void> {
   const aiGoal = aiGoals.get(goalId);
   if (aiGoal) {
-    aiGoal.stop(server, entity);
+    await aiGoal.stop(server, entity);
     return;
   }
   throw new Error(`No AI goal registered for ID ${goalId}`);
 }
 
-export function handleGeneratePhase(
+export async function handleGeneratePhase(
   generatorId: number,
   phase: GenerationPhase,
   chunk: ChunkBuffer,
-): void {
+): Promise<void> {
   const generator = generators.get(generatorId);
   if (generator) {
-    generator(phase, chunk);
+    await generator(phase, chunk);
     return;
   }
   throw new Error(`No generator registered for ID ${generatorId}`);
