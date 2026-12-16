@@ -26,11 +26,11 @@ Example:
 ```typescript
 import { Plugin, registerPlugin } from "@pumpkinmc/pumpkin-api-ts";
 
-import { PluginMetadata } from "pumpkin:plugin/metadata@0.2.0";
-import { Context } from "pumpkin:plugin/context@0.2.0";
-import { TextComponent } from "pumpkin:plugin/text@0.2.0";
-import * as logging from "pumpkin:plugin/logging@0.2.0";
-import { Event } from "pumpkin:plugin/event@0.2.0";
+import { PluginMetadata } from "pumpkin:plugin/metadata@0.2.1";
+import { Context } from "pumpkin:plugin/context@0.2.1";
+import { TextComponent } from "pumpkin:plugin/text@0.2.1";
+import * as logging from "pumpkin:plugin/logging@0.2.1";
+import { Event } from "pumpkin:plugin/event@0.2.1";
 
 class MyPlugin extends Plugin {
   metadata(): PluginMetadata {

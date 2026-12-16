@@ -6,18 +6,18 @@ import {
   CommandSuggestions,
   ConsumedArgs,
   SuggestionRequest,
-} from "pumpkin:plugin/command@0.2.0";
-import { Context } from "pumpkin:plugin/context@0.2.0";
-import { Event, EventType, EventPriority } from "pumpkin:plugin/event@0.2.0";
-import { IpcMessage, PluginId } from "pumpkin:plugin/ipc@0.2.0";
-import { PluginMetadata } from "pumpkin:plugin/metadata@0.2.0";
-import * as scheduler from "pumpkin:plugin/scheduler@0.2.0";
-import { Server } from "pumpkin:plugin/server@0.2.0";
+} from "pumpkin:plugin/command@0.2.1";
+import { Context } from "pumpkin:plugin/context@0.2.1";
+import { Event, EventType, EventPriority } from "pumpkin:plugin/event@0.2.1";
+import { IpcMessage, PluginId } from "pumpkin:plugin/ipc@0.2.1";
+import { PluginMetadata } from "pumpkin:plugin/metadata@0.2.1";
+import * as scheduler from "pumpkin:plugin/scheduler@0.2.1";
+import { Server } from "pumpkin:plugin/server@0.2.1";
 import {
   ChunkBuffer,
   Entity,
   GenerationPhase,
-} from "pumpkin:plugin/world@0.2.0";
+} from "pumpkin:plugin/world@0.2.1";
 
 type Awaitable<T> = T | Promise<T>;
 

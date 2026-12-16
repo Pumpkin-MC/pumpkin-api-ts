@@ -1,5 +1,8 @@
 {
   "scripts": {
     "build": "pumpkin-plugin-build my-plugin.ts build/plugin.wasm"
+  },
+  "dependencies": {
+    "@pumpkinmc/pumpkin-api-ts": "file:.."
   }
 }
