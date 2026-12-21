@@ -68,6 +68,23 @@ export * from "@pumpkinmc/pumpkin-api-ts";
 
 ## Building Your Plugin
 
+### Host compatibility
+
+The TypeScript SDK uses Pumpkin's plugin API v0.2.0. The build tool's
+`componentize-qjs` runtime also imports WASI Preview 2 (WASI 0.2). A Pumpkin
+host needs to support both sets of imports to load the generated component.
+Pumpkin builds that include [#4899](https://github.com/Pumpkin-MC/Pumpkin/pull/4899)
+and only register WASI 0.3 reject these components before the plugin starts.
+
+To inspect the WASI imports of a built plugin, run:
+
+```bash
+npx --package=@bytecodealliance/jco@1.42.0 jco wit build/my-plugin.wasm
+```
+
+An import such as `wasi:cli/environment@0.2.12` requires WASI Preview 2 support
+from the host.
+
 To build your plugin into a `.wasm` component, use the provided build script:
 
 ```bash
